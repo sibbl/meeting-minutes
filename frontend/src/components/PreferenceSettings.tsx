@@ -1,11 +1,20 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useTheme } from "next-themes"
 import { Switch } from "./ui/switch"
 import { FolderOpen } from "lucide-react"
 import { invoke } from "@tauri-apps/api/core"
 import Analytics from "@/lib/analytics"
 import AnalyticsConsentSwitch from "./AnalyticsConsentSwitch"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { setThemePreference, getThemePreference } from "@/lib/store"
 
 interface StorageLocations {
   database: string
@@ -41,10 +50,15 @@ export function PreferenceSettings() {
   const [loading, setLoading] = useState(true);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [previousNotificationsEnabled, setPreviousNotificationsEnabled] = useState<boolean | null>(null);
+  const { theme, setTheme } = useTheme()
 
   useEffect(() => {
     const loadPreferences = async () => {
       try {
+        const savedTheme = await getThemePreference();
+        if (savedTheme) {
+          setTheme(savedTheme);
+        }
         // Load notification settings from backend
         let settings: NotificationSettings | null = null;
         try {
@@ -126,6 +140,12 @@ export function PreferenceSettings() {
     updateNotificationSettings();
   }, [notificationsEnabled])
 
+  useEffect(() => {
+    if (theme) {
+      setThemePreference(theme);
+    }
+  }, [theme]);
+
   const handleOpenFolder = async (folderType: 'database' | 'models' | 'recordings') => {
     try {
       switch (folderType) {
@@ -155,6 +175,26 @@ export function PreferenceSettings() {
 
   return (
     <div className="space-y-6">
+      {/* Theme Section */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Theme</h3>
+            <p className="text-sm text-gray-600">Select the theme for the application.</p>
+          </div>
+          <Select value={theme} onValueChange={setTheme}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select theme" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="light">Light</SelectItem>
+              <SelectItem value="dark">Dark</SelectItem>
+              <SelectItem value="system">System</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       {/* Notifications Section */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <div className="flex items-center justify-between">
