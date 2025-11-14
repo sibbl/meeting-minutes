@@ -15,6 +15,7 @@ import { LegacyDatabaseImport } from '@/components/DatabaseImport/LegacyDatabase
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { RecordingStateProvider } from '@/contexts/RecordingStateContext'
 import { OllamaDownloadProvider } from '@/contexts/OllamaDownloadContext'
+import { ThemeProvider } from "@/components/ThemeProvider"
 
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -66,9 +67,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${sourceSans3.variable} font-sans`}>
-        <AnalyticsProvider>
-          <RecordingStateProvider>
-            <OllamaDownloadProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AnalyticsProvider>
+            <RecordingStateProvider>
+              <OllamaDownloadProvider>
               <SidebarProvider>
                 <TooltipProvider>
                   {/* <div className="titlebar h-8 w-full fixed top-0 left-0 bg-transparent" /> */}
@@ -81,6 +88,7 @@ export default function RootLayout({
             </OllamaDownloadProvider>
           </RecordingStateProvider>
         </AnalyticsProvider>
+        </ThemeProvider>
         <Toaster position="bottom-center" richColors closeButton />
         <LegacyDatabaseImport
           isOpen={showImportDialog}
